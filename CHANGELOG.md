@@ -2,6 +2,11 @@
 
 All notable changes to Rovarch will be documented in this file.
 
+## [0.1.3] - 2026-12-23
+
+### Fixed
+- The app menu, tray and About icons follow the branding logo again: the hicolor icons were regenerated, and the desktop entry refresh rewrites a stale icon.
+
 ## [0.1.2] - 2026-12-23
 
 ### Changed
