@@ -12,3 +12,12 @@ All assets keep transparent backgrounds and their original aspect ratios. The ap
 distributed in the standard freedesktop `hicolor` sizes (16, 24, 32, 48, 64, 128, 256, 512) under
 `data/icons/hicolor/<size>/<size>/apps/io.rovarch.app.png`, generated from
 `rovarch-logo.png`.
+
+Regenerate the hicolor icons after changing `rovarch-logo.png`:
+
+```
+for dir in data/icons/hicolor/*/apps; do
+  size=$(basename "$(dirname "$dir")"); px=${size%x*}
+  magick assets/branding/rovarch-logo.png -resize "${px}x${px}" "$dir/io.rovarch.app.png"
+done
+```

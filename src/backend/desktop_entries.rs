@@ -51,8 +51,11 @@ impl DesktopEntry {
         }
         let launcher = current_launcher()?;
         let wanted = self.contents(&paths::desktop_entry_icon_file(), &launcher);
-        let is_up_to_date = fs::read_to_string(self.path()).is_ok_and(|written| written == wanted);
-        if is_up_to_date {
+        let entry_is_up_to_date =
+            fs::read_to_string(self.path()).is_ok_and(|written| written == wanted);
+        let icon_is_up_to_date = fs::read(paths::desktop_entry_icon_file())
+            .is_ok_and(|written_icon| written_icon == APP_ICON_PNG);
+        if entry_is_up_to_date && icon_is_up_to_date {
             return Ok(());
         }
         self.write(&launcher)
