@@ -1,0 +1,46 @@
+name: Core check
+
+on:
+  pull_request:
+    paths: ["core/**"]
+  push:
+    branches: ["**"]
+    paths: ["core/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build core
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      # The store needs more than a stock runner leaves free.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Read-only when the token is absent: pulling from the cache still works,
+      # pushing is skipped.
+      - uses: cachix/cachix-action@v16
+        with:
+          name: rosemary
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build Rosemary Steam tool
+        working-directory: core
+        run: nix build --print-build-logs .#rosemary-steam-tool

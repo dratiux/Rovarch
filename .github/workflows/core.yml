@@ -1,0 +1,70 @@
+name: Core
+
+on:
+  push:
+    tags: ["core-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build core (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      # A tag that disagrees with the version in the archive's name would
+      # publish files that claim to be a different release.
+      - name: Tag matches version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' core/Cargo.toml | head -n1)
+          test "${GITHUB_REF#refs/tags/}" = "core-v${version}" || {
+            echo "::error::tag ${GITHUB_REF#refs/tags/} does not match core version ${version}"
+            exit 1
+          }
+
+      # The store needs more than a stock runner leaves free.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Read-only when the token is absent: pulling from the cache still works,
+      # pushing is skipped.
+      - uses: cachix/cachix-action@v16
+        with:
+          name: rosemary
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build Rosemary Steam tool
+        working-directory: core
+        run: nix build --print-build-logs -o result-steam .#rosemary-steam-tool-archive
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cp core/result-steam/*.tar.gz core/result-steam/*.tar.zst dist/
+          chmod u+w dist/*
+          (cd dist && sha256sum -- * | tee SHA256SUMS)
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "$TAG" \
+            --latest=false \
+            --generate-notes

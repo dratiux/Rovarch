@@ -1,0 +1,38 @@
+# Maintainer: Abdullah K. <https://github.com/dratiux>
+pkgname=rovarch-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Linux launcher for Roblox Player and Studio (Rovarch Play and Rovarch Studio)"
+arch=('x86_64')
+url="https://github.com/dratiux/Rovarch"
+license=('GPL-3.0-only')
+depends=('gtk4' 'libadwaita' 'gtk4-layer-shell')
+makedepends=('git' 'cargo' 'pkgconf')
+provides=('rovarch')
+conflicts=('rovarch' 'rovarch-bin')
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd Rovarch
+  printf '%s.r%s.%s' \
+    "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)" \
+    "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd Rovarch
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/target/release/rovarch" "$pkgdir/usr/bin/rovarch"
+  install -Dm644 Rovarch/data/io.rovarch.app.desktop \
+    "$pkgdir/usr/share/applications/io.rovarch.app.desktop"
+  for icon in Rovarch/data/icons/hicolor/*/apps/io.rovarch.app.png; do
+    install -Dm644 "$icon" \
+      "$pkgdir/usr/share/icons/hicolor/$(basename "$(dirname "$(dirname "$icon")")")/apps/$(basename "$icon")"
+  done
+}

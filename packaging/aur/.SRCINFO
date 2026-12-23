@@ -1,0 +1,20 @@
+pkgbase = rovarch-git
+	pkgdesc = Linux launcher for Roblox Player and Studio (Rovarch Play and Rovarch Studio)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/dratiux/Rovarch
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = git
+	makedepends = cargo
+	makedepends = pkgconf
+	depends = gtk4
+	depends = libadwaita
+	depends = gtk4-layer-shell
+	provides = rovarch
+	conflicts = rovarch
+	conflicts = rovarch-bin
+	source = rovarch-git::git+https://github.com/dratiux/Rovarch.git
+	sha256sums = SKIP
+
+pkgname = rovarch-git
