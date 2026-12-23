@@ -2,6 +2,12 @@
 
 All notable changes to Rovarch will be documented in this file.
 
+## [0.1.1] - 2026-12-23
+
+### Changed
+- Refreshed the Rovarch, Rovarch Play and Rovarch Studio logos.
+- Core checks no longer run on pushes to main, where a core release build already covers the same commit.
+
 ## [0.1.0] - 2026-12-23
 
 Fresh start of the project at `dratiux/Rovarch` under version 0.1.0. The entries
