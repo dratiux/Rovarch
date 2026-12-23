@@ -2,6 +2,13 @@
 
 All notable changes to Rovarch will be documented in this file.
 
+## [0.1.2] - 2026-12-23
+
+### Changed
+- Rovarch CORE is now a plain part of this repository: its own README, GitHub workflows and AI policy files are gone, and its AGENTS.md is a normal file.
+- The core's build ships inside the same release as the launcher instead of a separate `core-v*` release, and the launcher's update check finds it there.
+- The core check runs inside the main Check workflow instead of its own.
+
 ## [0.1.1] - 2026-12-23
 
 ### Changed

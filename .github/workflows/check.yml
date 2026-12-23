@@ -43,5 +43,10 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+      - name: Check the core
+        run: |
+          cargo fmt --manifest-path core/Cargo.toml --check
+          cargo metadata --manifest-path core/Cargo.toml --no-deps --format-version 1 > /dev/null
+
       - name: Test the installer
         run: bash tests/install_test.sh

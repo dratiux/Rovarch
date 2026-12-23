@@ -20,7 +20,7 @@ pub const VERSION: &str = "v0.6.1-rovarch.1";
 
 const SUPPORTED_ARCHITECTURE: &str = "x86_64";
 const ARCHIVE_NAME: &str = "rosemary-steam-tool-0.6.1-rovarch.1-x86_64.tar.gz";
-const ARCHIVE_URL: &str = "https://github.com/dratiux/Rovarch/releases/download/core-v0.6.1-rovarch.1/rosemary-steam-tool-0.6.1-rovarch.1-x86_64.tar.gz";
+const ARCHIVE_URL: &str = "https://github.com/dratiux/Rovarch/releases/download/v0.1.2/rosemary-steam-tool-0.6.1-rovarch.1-x86_64.tar.gz";
 const ARCHIVE_SHA256: &str = "8ec9802ee216335f65567743beefcb62e38d04dbe7ac3c23cb7aa8c713695f3f";
 const EXECUTABLE_INSIDE_ARCHIVE: &str = "Rosemary/bin/rosemary";
 

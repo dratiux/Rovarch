@@ -40,9 +40,52 @@ jobs:
     with:
       release: true
 
+  core:
+    name: Core
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      # The store needs more than a stock runner leaves free.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Read-only when the token is absent: pulling from the cache still works,
+      # pushing is skipped.
+      - uses: cachix/cachix-action@v16
+        with:
+          name: rosemary
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build Rosemary Steam tool
+        working-directory: core
+        run: nix build --print-build-logs -o result-steam .#rosemary-steam-tool-archive
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          mkdir -p core-files
+          cp core/result-steam/*.tar.gz core/result-steam/*.tar.zst core-files/
+          chmod u+w core-files/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: core
+          path: core-files/
+          if-no-files-found: error
+
   release:
     name: Create release
-    needs: [version, appimage]
+    needs: [version, appimage, core]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -71,7 +114,8 @@ jobs:
         run: |
           mkdir release-files
           cp "$(find artifacts -type f -name '*.AppImage' | head -n1)" "release-files/Rovarch-$TAG-x86_64.AppImage"
-          (cd release-files && sha256sum Rovarch-* > SHA256SUMS)
+          cp artifacts/core/*.tar.gz artifacts/core/*.tar.zst release-files/
+          (cd release-files && sha256sum -- * > SHA256SUMS)
           ls -la release-files
           cat release-files/SHA256SUMS
 
